@@ -4,6 +4,7 @@ import 'dotenv/config';
 // Importing configs
 import express, { Express } from 'express';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 
 // Importing Configs
 import mongooseConnect from './configs/mongoose.config';
@@ -18,10 +19,13 @@ mongooseConnect();
 
 app.use(
   cors({
+    origin: ['http://localhost:5173', 'http://localhost:5174'],
     methods: ['GET', 'PUT', 'POST', 'DELETE', 'OPTIONS'],
     credentials: true
   })
 );
+
+app.use(cookieParser());
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
