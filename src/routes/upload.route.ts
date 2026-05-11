@@ -25,11 +25,6 @@ const upload = multer({
 const router = Router();
 
 // Upload profile photo (requires auth)
-router.post(
-  '/profile-photo',
-  authMiddleware,
-  upload.single('profilePhoto'),
-  uploadController.handleUploadProfilePhoto
-);
+router.post('/profile-photo', authMiddleware, upload.single('profilePhoto'), uploadController.handleUploadProfilePhoto);
 
 export default router;

@@ -7,7 +7,6 @@ import { Request, Response } from 'express';
 // Importing helpers
 import { generateUUID } from '../helpers/uuid.helper';
 import { setAuthCookie } from '../helpers/cookie.helper';
-import { generateColor } from '../helpers/profile-colour.helper';
 
 // Importing models
 import userModel from '../models/user.model';
@@ -141,7 +140,45 @@ const handleLogin = async (req: Request, res: Response) => {
   }
 };
 
+/**
+ * @description Verify the current session and return user data
+ */
+const handleVerify = async (_req: Request, res: Response) => {
+  try {
+    const userId = res.locals.authUserId;
+
+    const user = await userModel.findOne({ userId });
+
+    if (!user) {
+      return res.status(HttpStatusCode.NotFound).json({
+        status: httpStatusConstant.NOT_FOUND,
+        code: HttpStatusCode.NotFound,
+        message: responseMessageConstant.USER_NOT_FOUND
+      });
+    }
+
+    const { password: _pwd, ...userData } = user.toObject();
+
+    return res.status(HttpStatusCode.Ok).json({
+      status: httpStatusConstant.OK,
+      code: HttpStatusCode.Ok,
+      message: 'Session valid',
+      data: {
+        ...userData,
+        isOnboardingCompleted: user.isOnboardingCompleted ?? false
+      }
+    });
+  } catch (err: any) {
+    return res.status(HttpStatusCode.InternalServerError).json({
+      status: httpStatusConstant.ERROR,
+      code: HttpStatusCode.InternalServerError,
+      message: err?.message
+    });
+  }
+};
+
 export default {
   handleRegister,
-  handleLogin
+  handleLogin,
+  handleVerify
 };
